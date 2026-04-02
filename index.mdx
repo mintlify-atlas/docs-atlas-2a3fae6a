@@ -1,97 +1,75 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Volta — The Hassle-Free JavaScript Tool Manager"
+description: "Automatically manage Node, npm, yarn, and pnpm versions per project. No configuration headaches — just install and go."
 ---
 
-## Setting up
+Volta is a fast, cross-platform JavaScript tool manager built in Rust. It automatically selects the right version of Node and your package manager based on your project's configuration — so every developer on your team uses the same tools without any extra setup.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/getting-started/installation">
+    Install Volta on macOS, Linux, or Windows in under a minute.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
+    Install Node, pin your project, and start working in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="How Volta works" icon="gears" href="/concepts/how-volta-works">
+    Understand how Volta intercepts tool invocations and selects versions.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Command reference" icon="terminal" href="/commands/overview">
+    Full reference for every Volta command and flag.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Get up and running
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Install Volta">
+    Run the installer script on macOS or Linux:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+    ```bash
+    curl https://get.volta.sh | bash
+    ```
 
-## Need inspiration?
+    On Windows, download and run the installer from [volta.sh](https://volta.sh).
+  </Step>
+  <Step title="Install Node">
+    Install the latest LTS version of Node into your toolchain:
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    ```bash
+    volta install node
+    ```
+  </Step>
+  <Step title="Pin your project">
+    Inside your project directory, pin the Node version so everyone on your team uses the same one:
+
+    ```bash
+    volta pin node@20
+    ```
+
+    This adds a `"volta"` key to your `package.json` — commit it and your team's tools are synchronized automatically.
+  </Step>
+  <Step title="Work normally">
+    Use `node`, `npm`, `yarn`, `pnpm`, and any installed package binaries as you always have. Volta handles version switching transparently in the background.
+  </Step>
+</Steps>
+
+## Why Volta?
+
+<CardGroup cols={2}>
+  <Card title="Automatic version switching" icon="arrows-rotate">
+    Volta reads your project's `package.json` and activates the pinned Node and package manager version automatically — no shell hooks or manual `use` commands needed.
+  </Card>
+  <Card title="Team reproducibility" icon="users">
+    Pin tool versions in `package.json` and commit them. Every developer gets the exact same environment without any manual setup.
+  </Card>
+  <Card title="Cross-platform" icon="laptop">
+    Volta works on macOS, Linux, and Windows — including all major shells. One workflow, every platform.
+  </Card>
+  <Card title="Fast" icon="bolt">
+    Built as a static Rust binary with no runtime. Tool invocations add microseconds of overhead, not seconds.
+  </Card>
+</CardGroup>
+
+<Note>
+  Volta is currently unmaintained. Everything that works today continues to work, but new OS and ecosystem changes may not be addressed. If you are evaluating options, consider reviewing [mise](https://mise.jdx.dev/) as an alternative.
+</Note>

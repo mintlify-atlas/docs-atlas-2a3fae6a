@@ -1,0 +1,44 @@
+---
+title: "volta uninstall"
+description: "Remove a package from your default Volta toolchain."
+---
+
+## Synopsis
+
+```bash
+volta uninstall <tool>
+```
+
+## Description
+
+`volta uninstall` removes an npm package that was previously installed with [`volta install`](/commands/install). This deletes the package and its associated shim binaries from your default toolchain.
+
+<Warning>
+  You cannot uninstall `node`, `npm`, `pnpm`, or `yarn` with this command — Volta manages their versions rather than installing/uninstalling them in the traditional sense. To stop using a particular version, install a different version with `volta install`.
+</Warning>
+
+<Warning>
+  Uninstalling a specific version (e.g. `volta uninstall typescript@5`) is not supported. Specify only the package name without a version.
+</Warning>
+
+## Arguments
+
+<ParamField path="tool" type="string" required>
+  The name of the npm package to remove from your toolchain. Do not include a version specifier.
+
+  Examples: `typescript`, `ember-cli`, `create-react-app`
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Uninstall a global package
+volta uninstall typescript
+```
+
+```bash Uninstall a CLI tool
+volta uninstall create-react-app
+```
+
+</CodeGroup>

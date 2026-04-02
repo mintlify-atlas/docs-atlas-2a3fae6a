@@ -1,0 +1,54 @@
+---
+title: "Introduction"
+description: "Volta is the hassle-free JavaScript tool manager. It automatically selects the right Node, npm, yarn, and pnpm versions for every project."
+---
+
+Volta is a cross-platform JavaScript tool manager built in Rust. It works by installing small shim binaries that intercept calls to `node`, `npm`, `yarn`, `pnpm`, and any installed global package — and transparently route them to the correct version based on your project's `package.json`.
+
+## Why Volta?
+
+<CardGroup cols={2}>
+  <Card title="Automatic version switching" icon="arrows-rotate">
+    Volta reads the `"volta"` key in your `package.json` and activates the pinned tools automatically — no `nvm use` or manual switching.
+  </Card>
+  <Card title="Team reproducibility" icon="users">
+    Pin Node and package manager versions in `package.json` and commit them. Every developer gets identical tools without extra setup.
+  </Card>
+  <Card title="Cross-platform" icon="laptop">
+    One workflow across macOS, Linux, and Windows. All major shells are supported.
+  </Card>
+  <Card title="Fast" icon="bolt">
+    A static Rust binary with no runtime. Shim overhead is measured in microseconds.
+  </Card>
+</CardGroup>
+
+## How it works
+
+When you run `node` in a project that has a Volta pin, the Volta shim:
+
+1. Finds the nearest `package.json` with a `"volta"` key
+2. Reads the pinned Node (and package manager) version
+3. Executes the correct binary from `~/.volta/tools/`
+
+If no project pin exists, the shim uses your global default. This means version switching is entirely automatic and requires zero shell hooks.
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/getting-started/installation">
+    Install Volta on macOS, Linux, or Windows.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
+    Install Node, pin your project, and start working.
+  </Card>
+  <Card title="Command reference" icon="terminal" href="/commands/overview">
+    Every Volta command and flag, documented.
+  </Card>
+  <Card title="Hooks" icon="webhook" href="/config/hooks">
+    Customize tool download URLs for private registries or mirrors.
+  </Card>
+</CardGroup>
+
+<Note>
+  Volta is currently unmaintained. It continues to work as-is, but may not receive fixes for new OS releases or ecosystem changes. See [GitHub issue #2080](https://github.com/volta-cli/volta/issues/2080) for context.
+</Note>

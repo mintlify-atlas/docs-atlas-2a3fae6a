@@ -1,0 +1,102 @@
+---
+title: "Monorepo and workspace support"
+description: "How Volta resolves tool versions in monorepos and multi-package workspaces."
+---
+
+Volta handles monorepos naturally through its directory-walking approach to version resolution. No special configuration is needed — Volta reads the nearest `package.json` with a `"volta"` key up the directory tree.
+
+## How Volta finds the active pin
+
+When you run any tool, Volta's shim starts in the current working directory and walks upward, checking each directory for a `package.json` that contains a `"volta"` key. The first match it finds becomes the active pin.
+
+This means:
+
+- A **root-level** `"volta"` pin applies to all packages in the monorepo unless overridden
+- A **package-level** `"volta"` pin overrides the root for commands run inside that package
+- If no `"volta"` key is found anywhere, the global user default is used
+
+## Root-level pinning
+
+The most common monorepo setup pins tools at the repository root:
+
+```json packages/root/package.json
+{
+  "name": "my-monorepo",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "volta": {
+    "node": "20.11.0",
+    "yarn": "1.22.22"
+  }
+}
+```
+
+When you run `node` or `yarn` from anywhere inside the repository, Volta walks up and finds the root `package.json`, activating Node 20.11.0 and Yarn 1.22.22.
+
+```
+my-monorepo/
+├── package.json          ← "volta": { "node": "20.11.0", "yarn": "1.22.22" }
+├── packages/
+│   ├── app/
+│   │   └── package.json  ← no "volta" key → inherits root pin
+│   └── lib/
+│       └── package.json  ← no "volta" key → inherits root pin
+```
+
+## Per-package pinning
+
+Individual packages can override the root pin by adding their own `"volta"` key:
+
+```json packages/legacy-app/package.json
+{
+  "name": "legacy-app",
+  "volta": {
+    "node": "16.20.2"
+  }
+}
+```
+
+When you run commands from inside `packages/legacy-app/`, Volta uses Node 16.20.2. From any other package, the root pin applies.
+
+<Note>
+  Package-level pins only override the fields they specify. If a package pins `node` but not `yarn`, the root's `yarn` pin still applies.
+</Note>
+
+## Example directory structure
+
+```
+my-monorepo/
+├── package.json          ← "volta": { "node": "20.11.0", "yarn": "1.22.22" }
+├── packages/
+│   ├── web/
+│   │   └── package.json  ← inherits node@20.11.0 + yarn@1.22.22
+│   ├── api/
+│   │   └── package.json  ← inherits node@20.11.0 + yarn@1.22.22
+│   └── legacy/
+│       └── package.json  ← "volta": { "node": "16.20.2" } → uses node@16.20.2, yarn@1.22.22 from root
+```
+
+## Workspace manager compatibility
+
+Volta is compatible with all workspace managers:
+
+- **npm workspaces** — Volta pins are in the root `package.json`, same file npm workspaces use
+- **Yarn workspaces** — Works identically; Volta manages the Yarn version itself
+- **pnpm workspaces** — Supported; Volta manages the pnpm version
+
+Volta does not interact with the workspace manager's package resolution logic. It only controls which version of `node`, `npm`, `yarn`, or `pnpm` is invoked.
+
+## Pinning the root in CI
+
+In CI, your working directory is typically the repository root. As long as the root `package.json` has a `"volta"` key, Volta automatically uses the pinned versions — no additional configuration needed.
+
+See [Using Volta in CI/CD](/guides/ci-cd) for a complete CI example.
+
+<CardGroup cols={2}>
+  <Card title="Project pinning concepts" icon="thumbtack" href="/concepts/project-pinning">
+    How pins work and what gets written to package.json.
+  </Card>
+  <Card title="CI/CD guide" icon="rocket" href="/guides/ci-cd">
+    Set up Volta in GitHub Actions and other CI environments.
+  </Card>
+</CardGroup>

@@ -1,0 +1,62 @@
+---
+title: "Command overview"
+description: "A reference for all Volta CLI commands and their global flags."
+---
+
+Volta's CLI is organized into a set of focused subcommands. Every subcommand accepts the global flags described below.
+
+## Global flags
+
+These flags are available on every `volta` command.
+
+<ParamField path="--verbose" type="flag">
+  Enables verbose diagnostics. Prints additional information about what Volta is doing.
+</ParamField>
+
+<ParamField path="--very-verbose" type="flag">
+  Enables trace-level diagnostics. Requires `--verbose` to also be set.
+</ParamField>
+
+<ParamField path="--quiet" type="flag">
+  Prevents unnecessary output. Alias: `--silent`. Conflicts with `--verbose`.
+</ParamField>
+
+<ParamField path="--version" type="flag">
+  Prints the current version of Volta and exits.
+</ParamField>
+
+## Commands
+
+<CardGroup cols={2}>
+  <Card title="install" icon="download" href="/commands/install">
+    Install a tool (Node, package manager, or npm package) into your default toolchain.
+  </Card>
+  <Card title="uninstall" icon="trash" href="/commands/uninstall">
+    Remove a package from your default toolchain.
+  </Card>
+  <Card title="pin" icon="thumbtack" href="/commands/pin">
+    Pin a specific tool version to the current project's `package.json`.
+  </Card>
+  <Card title="list" icon="list" href="/commands/list">
+    Display the tools currently in your toolchain. Alias: `volta ls`.
+  </Card>
+  <Card title="run" icon="play" href="/commands/run">
+    Run a command with a custom Node, npm, pnpm, or Yarn version — without changing your defaults.
+  </Card>
+  <Card title="fetch" icon="cloud-download" href="/commands/fetch">
+    Download a tool to the local cache without making it active.
+  </Card>
+  <Card title="which" icon="magnifying-glass" href="/commands/which">
+    Print the path to the binary that Volta would invoke for a given tool name.
+  </Card>
+  <Card title="setup" icon="gear" href="/commands/setup">
+    Add Volta shims to your `PATH` by updating your shell profile files.
+  </Card>
+  <Card title="completions" icon="terminal" href="/commands/completions">
+    Generate shell tab-completion scripts for Volta.
+  </Card>
+</CardGroup>
+
+<Note>
+  The `volta use` subcommand is deprecated. Running `volta use` prints an error directing you to use `volta install` or `volta pin` instead.
+</Note>

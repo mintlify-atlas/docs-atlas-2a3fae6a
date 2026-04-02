@@ -1,0 +1,97 @@
+---
+title: "volta run"
+description: "Run a command with specific Node, npm, pnpm, or Yarn versions without changing your global defaults or project pins."
+---
+
+## Synopsis
+
+```bash
+volta run [options] <command> [args...]
+```
+
+## Description
+
+`volta run` executes a command with a custom set of tool versions, overriding both your global defaults and any project pins for that single invocation. This is useful for:
+
+- Testing your code against multiple Node versions in CI
+- Running a one-off script with a specific package manager
+- Debugging version-specific issues without changing any configuration
+
+Your `package.json` pins and global defaults are never modified by `volta run`.
+
+## Options
+
+<ParamField path="--node <version>" type="string">
+  Node version to use for this invocation. Accepts the same version specifiers as `volta install` (e.g. `20`, `20.11.0`, `lts`).
+</ParamField>
+
+<ParamField path="--npm <version>" type="string">
+  npm version to use. Conflicts with `--bundled-npm`.
+</ParamField>
+
+<ParamField path="--bundled-npm" type="flag">
+  Use the npm version bundled with the selected Node release. Conflicts with `--npm`.
+</ParamField>
+
+<ParamField path="--pnpm <version>" type="string">
+  pnpm version to use. Conflicts with `--no-pnpm`.
+</ParamField>
+
+<ParamField path="--no-pnpm" type="flag">
+  Disable pnpm for this invocation. Conflicts with `--pnpm`.
+</ParamField>
+
+<ParamField path="--yarn <version>" type="string">
+  Yarn version to use. Conflicts with `--no-yarn`.
+</ParamField>
+
+<ParamField path="--no-yarn" type="flag">
+  Disable Yarn for this invocation. Conflicts with `--yarn`.
+</ParamField>
+
+<ParamField path="--env NAME=value" type="string">
+  Set an environment variable for the duration of the command. Can be specified multiple times. The `PATH` variable is ignored (it is always set by Volta).
+</ParamField>
+
+<ParamField path="command" type="string" required>
+  The command to execute, followed by any arguments to pass to it.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Run node with a specific version
+volta run --node 16 node --version
+```
+
+```bash Run npm install with a specific Node and npm
+volta run --node 18 --npm 9 npm install
+```
+
+```bash Run tests against multiple Node versions (CI matrix)
+volta run --node 20 npm test
+volta run --node 18 npm test
+```
+
+```bash Run a script with a specific Yarn version
+volta run --yarn 1 yarn install
+```
+
+```bash Pass environment variables
+volta run --env NODE_ENV=production --node 20 node server.js
+```
+
+```bash Use the bundled npm instead of a standalone one
+volta run --node 20 --bundled-npm npm --version
+```
+
+</CodeGroup>
+
+<Tip>
+  In CI, `volta run` is ideal for matrix builds where you want to test against multiple Node versions without updating your project's `package.json` pins.
+</Tip>
+
+<Note>
+  `volta run` resolves versions against the same release index as `volta install`. If the requested version is not already cached locally, Volta downloads it before running the command.
+</Note>

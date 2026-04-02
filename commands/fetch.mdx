@@ -1,0 +1,78 @@
+---
+title: "volta fetch"
+description: "Download a tool to Volta's local cache without making it your default or changing any project pins."
+---
+
+## Synopsis
+
+```bash
+volta fetch <tool[@version]>...
+```
+
+## Description
+
+`volta fetch` downloads a tool into Volta's local cache (`~/.volta/tools/inventory/`) without:
+
+- Changing your global default toolchain
+- Modifying any `package.json`
+- Making the tool active in any shell
+
+This is useful for pre-warming a cache before going offline, or speeding up CI pipelines by downloading tools separately from using them.
+
+A fetched tool appears in `volta list` with no source annotation (no `(default)` or `(current @ ...)`). It becomes active only when explicitly selected by a project pin or a `volta run` flag.
+
+## Arguments
+
+<ParamField path="tool[@version]" type="string" required>
+  The tool to download, optionally followed by a version specifier. Accepts the same specifiers as `volta install`.
+
+  Examples: `node`, `node@20`, `node@lts`, `yarn@1`, `pnpm@8`
+
+  You can pass multiple tools in a single invocation.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Fetch Node LTS
+volta fetch node@lts
+```
+
+```bash Fetch a specific Node version
+volta fetch node@16
+```
+
+```bash Fetch multiple tools at once
+volta fetch node@20 yarn@1
+```
+
+```bash Pre-fetch for CI caching
+volta fetch node yarn pnpm
+```
+
+</CodeGroup>
+
+## Use in CI caching
+
+Fetch tools in a dedicated cache-warming step so subsequent steps do not incur download time:
+
+```yaml .github/workflows/ci.yml
+- name: Cache Volta tools
+  uses: actions/cache@v4
+  with:
+    path: ~/.volta
+    key: volta-${{ hashFiles('**/package.json') }}
+
+- name: Pre-fetch tools
+  run: volta fetch node yarn
+```
+
+<CardGroup cols={2}>
+  <Card title="volta install" icon="download" href="/commands/install">
+    Install a tool and set it as your global default.
+  </Card>
+  <Card title="CI/CD guide" icon="rocket" href="/guides/ci-cd">
+    Full guide for using Volta in CI environments.
+  </Card>
+</CardGroup>

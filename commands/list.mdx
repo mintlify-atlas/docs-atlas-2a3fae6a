@@ -1,0 +1,93 @@
+---
+title: "volta list"
+description: "Display the tools in your Volta toolchain — installed versions, defaults, and active project pins."
+---
+
+## Synopsis
+
+```bash
+volta list [tool] [flags]
+```
+
+Alias: `volta ls`
+
+## Description
+
+`volta list` shows the tools currently in your Volta toolchain. With no arguments, it shows what is active in the current directory (your project pin if one exists, otherwise your global default). Provide a tool name or `all` to see more detail.
+
+## Arguments
+
+<ParamField path="tool" type="string">
+  Which tool to query. Omit to show the currently active toolchain.
+
+  - `all` — show every installed tool and version
+  - `node` — show installed Node versions
+  - `npm` — show installed npm versions
+  - `yarn` — show installed Yarn versions
+  - `pnpm` — show installed pnpm versions
+  - `<package-name>` — show a specific globally installed package
+</ParamField>
+
+## Options
+
+<ParamField path="--format" type="human | plain">
+  Output format. Defaults to `human` when stdout is a TTY, `plain` otherwise. Use `plain` for machine-readable output in scripts.
+</ParamField>
+
+<ParamField path="--current" type="flag">
+  Show only the currently active tool (project pin or default). Equivalent to running `volta list` with no subcommand. Conflicts with `--default`.
+</ParamField>
+
+<ParamField path="--default" type="flag">
+  Show only your user-level default tools. Conflicts with `--current`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Show active toolchain
+volta list
+```
+
+```bash Show all installed versions
+volta list all
+```
+
+```bash Show all Node versions
+volta list node
+```
+
+```bash Show only the default Node version
+volta list node --default
+```
+
+```bash Show a specific package
+volta list typescript
+```
+
+```bash Plain output for scripts
+volta list all --format plain
+```
+
+</CodeGroup>
+
+## Example output
+
+Inside a project with `node@20.11.0` and `yarn@1.22.22` pinned:
+
+```
+⚡️ User toolchain:
+
+    Node: v20.11.0 (current @ /home/alice/my-project/package.json)
+    Yarn: v1.22.22 (current @ /home/alice/my-project/package.json)
+
+    Tool binaries available:
+        typescript@5.3.3 (default, node@20.11.0)
+        prettier@3.2.4 (default, node@20.11.0)
+```
+
+The source annotation shows where each version comes from:
+- `(current @ /path/to/package.json)` — active project pin
+- `(default)` — your global user default
+- _(no annotation)_ — fetched but not active anywhere

@@ -1,0 +1,102 @@
+---
+title: "Project pinning"
+description: "Pin Node and package manager versions to your project so every developer uses the same tools automatically."
+---
+
+Project pinning is Volta's mechanism for ensuring every developer on a team uses the same tool versions. When you pin a version, Volta writes it to `package.json` — a file that is already committed to version control in virtually every JavaScript project.
+
+## Pinning a version
+
+Run `volta pin` inside a project directory that contains a `package.json`:
+
+```bash
+volta pin node@20
+```
+
+Volta resolves the version specifier, downloads the release if needed, and writes the exact resolved version to `package.json`:
+
+```json package.json
+{
+  "name": "my-app",
+  "version": "1.0.0",
+  "volta": {
+    "node": "20.11.0"
+  }
+}
+```
+
+Commit this change. Anyone who has Volta installed and clones the repository will automatically use Node 20.11.0 when working in the project directory.
+
+## Version specifiers
+
+`volta pin` accepts the same version specifiers as `volta install`:
+
+| Specifier | Resolves to |
+|-----------|-------------|
+| `node@20` | Latest patch release of Node 20 |
+| `node@20.11.0` | Exact version |
+| `node@lts` | Current LTS release |
+| `node@latest` | Absolute latest release |
+| `yarn@1` | Latest Yarn 1.x |
+| `yarn@^1.14.0` | Latest Yarn matching `^1.14.0` |
+
+Volta always writes the **resolved exact version** to `package.json`, not the range or tag. This ensures the pin is deterministic across machines and time.
+
+## Pinning multiple tools
+
+You can pin Node and a package manager together:
+
+```bash
+volta pin node@20 yarn@1
+```
+
+Or pin them separately:
+
+```bash
+volta pin node@20
+volta pin yarn@1
+```
+
+The resulting `package.json`:
+
+```json package.json
+{
+  "name": "my-app",
+  "volta": {
+    "node": "20.11.0",
+    "yarn": "1.22.22"
+  }
+}
+```
+
+## Pinning vs. installing
+
+| Action | Command | Effect |
+|--------|---------|--------|
+| **Install** | `volta install node@20` | Sets your global default; affects all directories without a pin |
+| **Pin** | `volta pin node@20` | Writes to the current project's `package.json`; only affects this project |
+
+Installing does not pin. Pinning does not change your global default. They are independent operations.
+
+<Tip>
+  Use `volta install` to set up your personal default toolchain. Use `volta pin` to lock versions for a shared project.
+</Tip>
+
+## How pinning affects your team
+
+Once a pin is committed to `package.json`, any developer who has Volta installed gets the pinned versions automatically when they `cd` into the project. They do not need to run any additional commands — Volta's shim handles it transparently.
+
+Developers who do not have Volta installed are unaffected: the `"volta"` key in `package.json` is ignored by npm, Yarn, and pnpm.
+
+## Pinning in monorepos
+
+In a monorepo, the pin from the workspace root `package.json` applies to the entire repository unless a nested package has its own `"volta"` key. See [Monorepo and workspace support](/guides/workspaces) for details.
+
+<CardGroup cols={2}>
+  <Card title="volta pin command" icon="terminal" href="/commands/pin">
+    Full reference for the pin command and all its options.
+  </Card>
+  <Card title="Monorepo support" icon="folder-tree" href="/guides/workspaces">
+    How Volta resolves pins in multi-package repositories.
+  </Card>
+</CardGroup>

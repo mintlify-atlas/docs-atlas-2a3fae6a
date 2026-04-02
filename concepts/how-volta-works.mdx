@@ -1,0 +1,80 @@
+---
+title: "How Volta works"
+description: "Understand the shim architecture that lets Volta switch tool versions automatically without shell hooks."
+---
+
+Volta uses a **shim** architecture to intercept tool invocations and route them to the correct binary version. No shell hooks, no `.nvmrc` files, no manual `use` commands — the version switch happens transparently every time you run a tool.
+
+## Shims
+
+When you install Volta and run `volta setup`, Volta places a set of small executable shims in `~/.volta/bin/` (or `%LOCALAPPDATA%\Volta\bin\` on Windows) and adds that directory to your `PATH`.
+
+These shims have the same names as the tools they proxy: `node`, `npm`, `yarn`, `pnpm`, and any globally-installed package binary like `tsc` or `prettier`. When you run `node`, your shell finds `~/.volta/bin/node` — which is the Volta shim — not the actual Node binary.
+
+The shim then:
+
+1. Inspects the current working directory
+2. Walks up the directory tree looking for a `package.json` that contains a `"volta"` key
+3. Reads the pinned version from that key (or falls back to your global default)
+4. Executes the real binary from `~/.volta/tools/image/`
+
+This all happens in milliseconds with no perceptible overhead.
+
+## Version selection order
+
+For any tool invocation, Volta selects the version using this priority order:
+
+| Priority | Source | Where defined |
+|----------|--------|---------------|
+| 1 (highest) | Project pin (nearest ancestor `package.json`) | `package.json` → `"volta"` key |
+| 2 | User default | Set by `volta install` |
+| 3 (error) | Not found | Volta prints an error and exits |
+
+When you `cd` into a different project, the next tool invocation automatically picks up that project's pins — no additional commands needed.
+
+## Directory layout
+
+Volta stores everything under `~/.volta/`:
+
+```
+~/.volta/
+├── bin/              # Shim executables (node, npm, yarn, pnpm, tsc, ...)
+├── tools/
+│   ├── image/        # Extracted, ready-to-run tool installations
+│   │   ├── node/
+│   │   │   └── 20.11.0/
+│   │   ├── yarn/
+│   │   └── packages/ # Globally installed npm packages
+│   └── inventory/    # Downloaded tarballs (local cache)
+└── tmp/
+```
+
+When you run `volta install node@20`, Volta:
+1. Downloads the Node 20 tarball into `~/.volta/tools/inventory/node/`
+2. Extracts it into `~/.volta/tools/image/node/20.11.0/`
+3. Records the new default in `~/.volta/tools/user/platform.json`
+
+Subsequent runs read from the already-extracted `image/` directory — no re-extraction, no internet access needed.
+
+## How project detection works
+
+The shim walks the filesystem upward from the current directory, checking each directory for a `package.json` file that contains a `"volta"` key. The first match wins. If no match is found anywhere up to the filesystem root, the global default is used.
+
+In a monorepo, each package can have its own `"volta"` pin, or they can all inherit the root-level pin. Volta handles this naturally because it always takes the nearest matching `package.json`.
+
+## Global defaults
+
+Your global defaults are stored in `~/.volta/tools/user/platform.json`. When you run `volta install node@20`, this file is updated to record `node: "20.11.0"` as your default. The shim reads this file when no project pin is found.
+
+## Windows differences
+
+On Windows, Volta stores everything under `%LOCALAPPDATA%\Volta\` and uses `.cmd` shim scripts (thin wrappers that call `volta run`) instead of native shim binaries. The version-selection logic is identical; only the paths and shim format differ.
+
+<CardGroup cols={2}>
+  <Card title="Toolchains" icon="wrench" href="/concepts/toolchains">
+    What is a toolchain and how does it relate to installs and defaults?
+  </Card>
+  <Card title="Project pinning" icon="thumbtack" href="/concepts/project-pinning">
+    How to pin versions in package.json and what version specifiers are supported.
+  </Card>
+</CardGroup>

@@ -1,0 +1,147 @@
+---
+title: "Troubleshooting"
+description: "Solutions to common Volta issues: command not found, wrong version, permission errors, and more."
+---
+
+<AccordionGroup>
+  <Accordion title="'volta' command not found after installation">
+    The installer updates your shell profile, but the new `PATH` only takes effect in new shell sessions.
+
+    **Fix:** Open a new terminal window, or source your profile manually:
+
+    <Tabs>
+      <Tab title="bash">
+        ```bash
+        source ~/.bashrc
+        # or
+        source ~/.bash_profile
+        ```
+      </Tab>
+      <Tab title="zsh">
+        ```bash
+        source ~/.zshenv
+        # or
+        source ~/.zshrc
+        ```
+      </Tab>
+      <Tab title="fish">
+        ```bash
+        source ~/.config/fish/config.fish
+        ```
+      </Tab>
+      <Tab title="Windows">
+        Close and reopen your terminal, or log out and log back in to pick up the updated `Path` from the registry.
+      </Tab>
+    </Tabs>
+
+    If the issue persists, run `volta setup` to regenerate shims and re-write your shell profile, then open a new terminal.
+  </Accordion>
+
+  <Accordion title="Wrong Node (or package manager) version is being used">
+    Volta selects the version based on the nearest `package.json` with a `"volta"` key. If the wrong version is active, check:
+
+    1. **Is there a `"volta"` key in your `package.json`?**
+
+       ```bash
+       cat package.json | grep -A5 '"volta"'
+       ```
+
+    2. **Which version does Volta think is active?**
+
+       ```bash
+       volta list
+       ```
+
+       Look for `(current @ /path/to/package.json)` — that tells you which `package.json` is providing the pin.
+
+    3. **Is another tool intercepting the call?**
+
+       ```bash
+       which node
+       ```
+
+       If this does not print a path inside `~/.volta/bin/`, another tool (nvm, fnm, asdf) earlier in your `PATH` may be shadowing Volta's shim. Check your shell profile for competing tool managers.
+  </Accordion>
+
+  <Accordion title="Tool not found after 'volta install'">
+    After installing a global tool (e.g. `volta install typescript`), the binary should be immediately available. If it is not:
+
+    1. **Verify it installed:**
+
+       ```bash
+       volta list all
+       ```
+
+    2. **Check where Volta expects it:**
+
+       ```bash
+       volta which tsc
+       ```
+
+    3. **Ensure `~/.volta/bin` is in your PATH:**
+
+       ```bash
+       echo $PATH | tr ':' '\n' | grep volta
+       ```
+
+       If you see no output, run `volta setup` and open a new terminal.
+  </Accordion>
+
+  <Accordion title="Permission errors on macOS or Linux">
+    Volta installs everything to `~/.volta/` — your home directory — and requires no `sudo`. If you see permission errors:
+
+    - Check that `~/.volta/` is owned by your user: `ls -la ~/.volta/`
+    - If you previously installed Volta with `sudo`, the directory may be owned by root. Fix it: `sudo chown -R $USER ~/.volta/`
+    - Never run `volta install` or `curl https://get.volta.sh | bash` with `sudo`.
+  </Accordion>
+
+  <Accordion title="Windows: Volta not found after install or after log-out">
+    The Windows installer uses `setx` to add Volta's shim directory to your user `Path`. Changes made by `setx` only apply to new terminal sessions (not the current one).
+
+    **Fix:** Close all open terminals, then open a fresh Command Prompt or PowerShell window. If the issue persists after logging out and back in, run the MSI installer again or run `volta setup` from a terminal where `VOLTA_HOME` is already set.
+  </Accordion>
+
+  <Accordion title="'volta pin' has no effect or gives an error">
+    `volta pin` must be run inside a directory that contains a `package.json`:
+
+    ```bash
+    ls package.json   # must exist
+    volta pin node@20
+    ```
+
+    If you see an error like "Could not find package.json", navigate to your project root first.
+
+    If the pin appears in `package.json` but the wrong version is still used, verify there is no ancestor directory with a competing `"volta"` key that takes precedence.
+  </Accordion>
+
+  <Accordion title="Diagnosing with verbose output">
+    Add `--verbose` or `--very-verbose` to any Volta command to get detailed diagnostic output:
+
+    ```bash
+    volta --verbose install node@20
+    volta --verbose run node --version
+    ```
+
+    `--very-verbose` requires `--verbose` and adds trace-level logging. This output is useful when reporting issues.
+  </Accordion>
+
+  <Accordion title="VOLTA_HOME environment variable">
+    By default, Volta stores everything in `~/.volta/`. You can override this by setting the `VOLTA_HOME` environment variable before installation (or by running `volta setup` after setting it):
+
+    ```bash
+    export VOLTA_HOME="/custom/path/to/volta"
+    export PATH="$VOLTA_HOME/bin:$PATH"
+    ```
+
+    If `VOLTA_HOME` is set and already present in `PATH`, the `volta setup` command will skip modifying your shell profile, since it detects the environment is already configured.
+  </Accordion>
+</AccordionGroup>
+
+## Getting more help
+
+If none of the above resolves your issue, check the [GitHub issue tracker](https://github.com/volta-cli/volta/issues) to see if it has been reported. When filing a new issue, include the output of:
+
+```bash
+volta --version
+volta --verbose list all
+```

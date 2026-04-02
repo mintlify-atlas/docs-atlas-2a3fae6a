@@ -1,0 +1,92 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Volta",
+  "projectDescription": "A hassle-free JavaScript tool manager that automatically switches Node, npm, yarn, and pnpm versions per project using pins in package.json.",
+  "theme": "palm",
+  "primaryColor": "#fca310",
+  "lightColor": "#fbcd65",
+  "darkColor": "#040404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/installation",
+              "getting-started/quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/how-volta-works",
+              "concepts/toolchains",
+              "concepts/project-pinning"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/managing-node",
+              "guides/managing-packages",
+              "guides/workspaces",
+              "guides/ci-cd"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "config/hooks",
+              "config/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Command Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "commands/overview",
+              "commands/install",
+              "commands/uninstall",
+              "commands/pin",
+              "commands/list",
+              "commands/run",
+              "commands/fetch",
+              "commands/which",
+              "commands/setup",
+              "commands/completions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Automatic per-project Node and package manager version switching",
+    "Pin tool versions in package.json for reproducible team environments",
+    "Cross-platform support: macOS, Linux, and Windows",
+    "Fast static binary built in Rust with no runtime dependencies",
+    "Supports npm, yarn, and pnpm package managers",
+    "Extensible hooks system for custom tool resolution and event publishing",
+    "Shell completions for bash, zsh, fish, and PowerShell",
+    "Run commands with ad-hoc tool versions using volta run"
+  ],
+  "publicApiSurface": [
+    "volta install <tool[@version]>",
+    "volta uninstall <tool>",
+    "volta pin <tool[@version]>",
+    "volta list [all|node|npm|yarn|pnpm|<package>]",
+    "volta run [--node <version>] [--npm <version>] [--yarn <version>] [--pnpm <version>] <command>",
+    "volta fetch <tool[@version]>",
+    "volta which <binary>",
+    "volta setup",
+    "volta completions <shell>",
+    "hooks.json configuration (node, npm, yarn, pnpm, events)"
+  ]
+}

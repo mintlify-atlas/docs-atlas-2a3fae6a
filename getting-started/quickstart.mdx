@@ -1,0 +1,138 @@
+---
+title: "Quickstart"
+description: "Install Node, pin your project's tools, and start working in under five minutes."
+---
+
+This guide assumes you have already [installed Volta](/getting-started/installation). By the end you will have Node running, a project's tools pinned, and a clear picture of how Volta manages versions for you automatically.
+
+<Steps>
+  <Step title="Install Node">
+    Install the current LTS release of Node into your global toolchain:
+
+    ```bash
+    volta install node
+    ```
+
+    Volta downloads the LTS binary, sets it as your default, and creates a shim so `node` is immediately available:
+
+    ```bash
+    node --version
+    # v20.11.0
+    ```
+
+    To install a specific version instead:
+
+    ```bash
+    volta install node@18
+    ```
+  </Step>
+  <Step title="Install a package manager (optional)">
+    Volta manages npm, Yarn, and pnpm as first-class tools. npm ships bundled with Node, so you already have it. To install Yarn or pnpm:
+
+    <CodeGroup>
+      ```bash Yarn
+      volta install yarn
+      ```
+
+      ```bash pnpm
+      volta install pnpm
+      ```
+    </CodeGroup>
+  </Step>
+  <Step title="Pin your project">
+    Navigate to a project directory that has a `package.json` and pin the Node version:
+
+    ```bash
+    cd my-project
+    volta pin node@20
+    ```
+
+    Volta adds (or updates) a `"volta"` key in your `package.json`:
+
+    ```json package.json
+    {
+      "name": "my-project",
+      "volta": {
+        "node": "20.11.0"
+      }
+    }
+    ```
+
+    Commit this change. Anyone on your team who has Volta installed will automatically use Node 20.11.0 when working in this directory — no additional setup required.
+
+    You can pin the package manager too:
+
+    ```bash
+    volta pin yarn@1
+    ```
+
+    ```json package.json
+    {
+      "name": "my-project",
+      "volta": {
+        "node": "20.11.0",
+        "yarn": "1.22.22"
+      }
+    }
+    ```
+  </Step>
+  <Step title="Verify your toolchain">
+    Check what Volta has installed and what is currently active:
+
+    ```bash
+    volta list
+    ```
+
+    Example output when inside a pinned project:
+
+    ```
+    ⚡️ User toolchain:
+
+        Node: v20.11.0 (current @ /home/alice/my-project/package.json)
+        Yarn: v1.22.22 (current @ /home/alice/my-project/package.json)
+
+        Tool binaries available:
+            (none)
+    ```
+  </Step>
+</Steps>
+
+## Working with your pinned project
+
+Once the `"volta"` key is committed, any developer who clones the repository and has Volta installed gets the right tools automatically — just `cd` into the directory and run commands as usual:
+
+```bash
+cd my-project
+node --version   # prints the pinned version
+yarn install     # uses the pinned yarn
+```
+
+No `nvm use`, no `.nvmrc` to maintain in parallel — Volta handles it from `package.json`.
+
+## Run a one-off command with a different version
+
+Need to test something quickly against a different Node version without changing any pins?
+
+```bash
+volta run --node 16 node --version
+# v16.20.2
+```
+
+Your pins and global defaults are untouched.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="How Volta works" icon="gears" href="/concepts/how-volta-works">
+    Learn about shims and how Volta selects versions.
+  </Card>
+  <Card title="Project pinning" icon="thumbtack" href="/concepts/project-pinning">
+    Deep-dive into version specifiers and what gets written to package.json.
+  </Card>
+  <Card title="Managing packages" icon="box" href="/guides/managing-packages">
+    Install global CLI tools like TypeScript and Prettier.
+  </Card>
+  <Card title="CI/CD" icon="rocket" href="/guides/ci-cd">
+    Use Volta in GitHub Actions and other CI environments.
+  </Card>
+</CardGroup>

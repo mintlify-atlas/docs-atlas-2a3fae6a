@@ -1,0 +1,86 @@
+---
+title: "volta which"
+description: "Print the path to the binary that Volta would invoke for a given tool name in the current directory."
+---
+
+## Synopsis
+
+```bash
+volta which <binary>
+```
+
+## Description
+
+`volta which` resolves and prints the filesystem path to the executable that Volta would use when you run a given binary name. It takes into account:
+
+1. Any project-level pin in the nearest `package.json`
+2. Your global user default toolchain
+3. The system `PATH` as a fallback
+
+If the binary cannot be found, `volta which` exits with a non-zero exit code and prints nothing.
+
+This command is useful for debugging PATH issues, verifying that an installed tool is reachable, or confirming which version of a binary is active.
+
+## Arguments
+
+<ParamField path="binary" type="string" required>
+  The name of the binary to locate. Examples: `node`, `npm`, `yarn`, `tsc`, `prettier`.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Find the active node binary
+volta which node
+```
+
+```bash Find where npm resolves to
+volta which npm
+```
+
+```bash Check a globally installed package binary
+volta which tsc
+```
+
+```bash Verify prettier is installed and accessible
+volta which prettier
+```
+
+</CodeGroup>
+
+## Example output
+
+```bash
+$ volta which node
+/home/alice/.volta/tools/image/node/20.11.0/bin/node
+
+$ volta which tsc
+/home/alice/.volta/tools/image/packages/typescript/bin/tsc
+```
+
+## Debugging with volta which
+
+If a tool appears to be using the wrong version:
+
+```bash
+# Check what binary Volta resolves to
+volta which node
+
+# Compare with what your shell finds
+which node
+
+# Check the full active toolchain
+volta list
+```
+
+If `which node` and `volta which node` return different paths, another tool manager (`nvm`, `asdf`, `fnm`) may be earlier in your `PATH` and shadowing Volta's shims.
+
+<CardGroup cols={2}>
+  <Card title="Troubleshooting" icon="wrench" href="/config/troubleshooting">
+    Solutions for common PATH and version selection issues.
+  </Card>
+  <Card title="How Volta works" icon="gears" href="/concepts/how-volta-works">
+    How shims and version selection work under the hood.
+  </Card>
+</CardGroup>

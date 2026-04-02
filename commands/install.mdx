@@ -1,0 +1,70 @@
+---
+title: "volta install"
+description: "Install a tool into your default Volta toolchain."
+---
+
+## Synopsis
+
+```bash
+volta install <tool[@version]>...
+```
+
+## Description
+
+`volta install` downloads a tool and makes it available as your default in any directory that has not pinned a different version. You can install Node, a package manager (npm, pnpm, Yarn), or any npm package that ships executable binaries.
+
+Running `volta install node@lts` sets the LTS release as your global default Node. Running `volta install typescript` installs the package and wires up its `tsc` binary through Volta's shim layer so it is available everywhere.
+
+<Note>
+  `volta install` sets your **user-level default**. To lock a version for a specific project, use [`volta pin`](/commands/pin) instead.
+</Note>
+
+## Arguments
+
+<ParamField path="tool[@version]" type="string" required>
+  The tool to install, optionally followed by a version specifier after `@`.
+
+  - `node` — latest release of Node
+  - `node@lts` — current LTS release
+  - `node@20` — latest Node 20.x
+  - `node@20.11.0` — exact version
+  - `yarn` / `yarn@1` / `yarn@^1.14.0` — Yarn with a version range
+  - `pnpm` / `pnpm@9` — pnpm
+  - `typescript` / `typescript@5` — any npm package
+
+  You can pass multiple tools in a single invocation.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Install Node LTS
+volta install node@lts
+```
+
+```bash Install a specific Node version
+volta install node@20.11.0
+```
+
+```bash Install the latest Yarn 1.x
+volta install yarn@1
+```
+
+```bash Install pnpm
+volta install pnpm
+```
+
+```bash Install a global npm package
+volta install typescript
+```
+
+```bash Install multiple tools at once
+volta install node@lts yarn@1 typescript
+```
+
+</CodeGroup>
+
+<Tip>
+  After installing Node, check the active version with `node --version`. Volta transparently routes the call through its shim layer.
+</Tip>

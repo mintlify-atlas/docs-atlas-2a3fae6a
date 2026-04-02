@@ -1,0 +1,166 @@
+---
+title: "Using Volta in CI/CD"
+description: "Install and use Volta in GitHub Actions and other CI environments, leveraging package.json pins for automatic version selection."
+---
+
+Because Volta reads tool versions from `package.json`, your CI pipeline gets the exact same Node and package manager versions as your local development environment — with no extra configuration beyond installing Volta itself.
+
+## GitHub Actions
+
+The simplest approach is to install Volta in a workflow step before running any Node commands:
+
+```yaml .github/workflows/ci.yml
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Volta
+        run: curl https://get.volta.sh | bash
+
+      - name: Add Volta to PATH
+        run: echo "$HOME/.volta/bin" >> $GITHUB_PATH
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
+```
+
+After installing Volta and adding its `bin` directory to `$GITHUB_PATH`, all subsequent steps use the Node and npm versions pinned in your `package.json`.
+
+<Note>
+  Adding `$HOME/.volta/bin` to `$GITHUB_PATH` is required because GitHub Actions starts each step in a fresh shell. The `curl | bash` installer updates `~/.bashrc`, but that file is not sourced between steps.
+</Note>
+
+## Using the Volta GitHub Action
+
+The community-maintained [`volta-cli/action`](https://github.com/volta-cli/action) handles installation and PATH setup automatically:
+
+```yaml .github/workflows/ci.yml
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: volta-cli/action@v4
+
+      - run: npm install
+      - run: npm test
+```
+
+The action installs Volta and configures `PATH` so subsequent steps use the pinned versions from `package.json`.
+
+## Matrix builds with multiple Node versions
+
+If you want to test against multiple Node versions without changing your `package.json` pins, use `volta run`:
+
+```yaml .github/workflows/compat.yml
+name: Compatibility
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: volta-cli/action@v4
+
+      - name: Install dependencies under Node ${{ matrix.node }}
+        run: volta run --node ${{ matrix.node }} npm install
+
+      - name: Run tests under Node ${{ matrix.node }}
+        run: volta run --node ${{ matrix.node }} npm test
+```
+
+## Other CI environments
+
+The pattern is the same on any CI platform:
+
+1. Install Volta: `curl https://get.volta.sh | bash`
+2. Add `~/.volta/bin` to `PATH`
+3. Run your commands normally
+
+**CircleCI:**
+
+```yaml .circleci/config.yml
+version: 2.1
+jobs:
+  build:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - run:
+          name: Install Volta
+          command: |
+            curl https://get.volta.sh | bash
+            echo 'export PATH="$HOME/.volta/bin:$PATH"' >> $BASH_ENV
+      - run: npm install
+      - run: npm test
+```
+
+**GitLab CI:**
+
+```yaml .gitlab-ci.yml
+build:
+  image: ubuntu:22.04
+  before_script:
+    - apt-get update && apt-get install -y curl
+    - curl https://get.volta.sh | bash
+    - export PATH="$HOME/.volta/bin:$PATH"
+  script:
+    - npm install
+    - npm test
+```
+
+## Pre-fetching tools for faster CI
+
+In CI environments where you want to minimize network calls, use `volta fetch` to download tools during a caching step:
+
+```yaml
+- name: Fetch tools
+  run: |
+    volta fetch node
+    volta fetch yarn
+```
+
+Fetched tools are stored in `~/.volta/tools/inventory/` and `~/.volta/tools/image/`. Cache this directory between runs to avoid re-downloading:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: ~/.volta
+    key: volta-${{ hashFiles('**/package.json') }}
+```
+
+<Tip>
+  The cache key based on `package.json` means the cache is invalidated whenever you change your pinned versions, ensuring you always get fresh downloads when pins change.
+</Tip>
+
+<CardGroup cols={2}>
+  <Card title="volta run" icon="play" href="/commands/run">
+    Run commands with specific tool versions without changing pins.
+  </Card>
+  <Card title="volta fetch" icon="cloud-download" href="/commands/fetch">
+    Pre-download tools to the local cache.
+  </Card>
+</CardGroup>

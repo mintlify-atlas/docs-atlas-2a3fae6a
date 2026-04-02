@@ -1,0 +1,109 @@
+---
+title: "Managing Node versions"
+description: "Install, switch, and run multiple Node versions with Volta's seamless version management."
+---
+
+Volta lets you install multiple Node versions and switch between them without any manual configuration. Your default version is used everywhere unless a project pins a different one.
+
+## Installing Node
+
+<Steps>
+  <Step title="Install the latest Node release">
+    Run `volta install node` to download and set the latest LTS version as your default:
+
+    ```bash
+    volta install node
+    ```
+  </Step>
+  <Step title="Install a specific version or tag">
+    Specify a version number or a dist-tag. Volta resolves it against the Node release index and downloads the matching binary.
+
+    <CodeGroup>
+      ```bash Specific version
+      volta install node@20
+      ```
+
+      ```bash LTS tag
+      volta install node@lts
+      ```
+
+      ```bash Exact semver
+      volta install node@20.11.0
+      ```
+    </CodeGroup>
+
+    Installing a version automatically sets it as your new default. You can install multiple versions side-by-side; only one is the active default at any time.
+  </Step>
+</Steps>
+
+## Listing installed versions
+
+Use `volta list` to inspect your toolchain:
+
+```bash
+# Show all installed Node versions
+volta list node
+
+# Show only your current default
+volta list node --default
+
+# Show everything in your toolchain
+volta list all
+```
+
+The output marks each version with its source: `(default)` for your global default, or `(current @ /path/to/package.json)` when a project pin is active.
+
+## Switching the default version
+
+Installing a version always replaces the previous default:
+
+```bash
+volta install node@18
+```
+
+If you want to set a version as default without downloading anything new (because it is already fetched), `volta install` still works — Volta detects the cached binary and skips the download.
+
+<Tip>
+  To pin a version for a specific project without changing your global default, use `volta pin node@20` inside that project directory instead.
+</Tip>
+
+## Running a one-off version
+
+`volta run` lets you execute a command under an arbitrary Node version without changing your default or touching any `package.json`:
+
+```bash
+volta run --node 16 node --version
+```
+
+You can combine flags to override the full platform for a single invocation:
+
+```bash
+volta run --node 18 --npm 9 npm install
+```
+
+<Note>
+  `volta run` resolves the version you specify against the same release index as `volta install`, so semver ranges and tags like `lts` work here too.
+</Note>
+
+## Fetching without installing
+
+`volta fetch` downloads a Node version into the local cache without changing your default or any project pins. This is useful for pre-warming a CI cache or an offline environment.
+
+```bash
+volta fetch node@16
+```
+
+A fetched version appears in `volta list node` with no source annotation. It becomes active only when explicitly referenced by a project pin or a `volta run` flag.
+
+## How version resolution works
+
+When you run any Node-based command, Volta checks for a `volta` key in the nearest `package.json` up the directory tree. If a pin exists, that version is used. If no pin is found, the global default takes effect. This means switching projects automatically switches Node versions — no shell hooks or manual `nvm use` required.
+
+<CardGroup cols={2}>
+  <Card title="Pinning versions to a project" icon="thumbtack" href="/guides/workspaces">
+    Learn how Volta reads `package.json` pins and handles monorepos.
+  </Card>
+  <Card title="Managing package managers" icon="box" href="/guides/managing-packages">
+    Install and manage npm, Yarn, pnpm, and global CLI tools.
+  </Card>
+</CardGroup>

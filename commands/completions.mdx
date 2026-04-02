@@ -1,0 +1,108 @@
+---
+title: "volta completions"
+description: "Generate shell tab-completion scripts for Volta commands and flags."
+---
+
+## Synopsis
+
+```bash
+volta completions <shell> [--output <file>] [--force]
+```
+
+## Description
+
+`volta completions` generates a shell completion script for the specified shell. When installed, the completion script enables tab-completion for Volta commands, subcommands, and flags in your shell.
+
+By default, the script is written to stdout. Use `--output` to write it to a file instead.
+
+## Arguments
+
+<ParamField path="shell" type="string" required>
+  The shell to generate completions for. Supported values:
+
+  - `bash`
+  - `zsh`
+  - `fish`
+  - `elvish`
+  - `powershell`
+
+  Case-insensitive.
+</ParamField>
+
+## Options
+
+<ParamField path="--output <path>" type="string">
+  Write the completions to a file at the specified path instead of stdout. If the directory does not exist, Volta creates it.
+</ParamField>
+
+<ParamField path="--force" type="flag">
+  Overwrite an existing file at the output path. Without this flag, Volta exits with an error if the output file already exists.
+</ParamField>
+
+## Installing completions
+
+<Tabs>
+  <Tab title="bash">
+    ```bash
+    # Write completions to a file
+    volta completions bash --output ~/.volta/completions/volta.bash
+
+    # Source it in your ~/.bashrc
+    echo 'source ~/.volta/completions/volta.bash' >> ~/.bashrc
+    source ~/.bashrc
+    ```
+  </Tab>
+  <Tab title="zsh">
+    ```bash
+    # Write completions to a directory on your fpath
+    volta completions zsh --output ~/.zsh/completions/_volta
+
+    # Add to ~/.zshrc if not already present
+    echo 'fpath=(~/.zsh/completions $fpath)' >> ~/.zshrc
+    echo 'autoload -Uz compinit && compinit' >> ~/.zshrc
+    source ~/.zshrc
+    ```
+  </Tab>
+  <Tab title="fish">
+    ```bash
+    volta completions fish --output ~/.config/fish/completions/volta.fish
+    ```
+
+    Fish loads completions from `~/.config/fish/completions/` automatically — no additional sourcing needed.
+  </Tab>
+  <Tab title="PowerShell">
+    ```powershell
+    # Write completions to a file
+    volta completions powershell --output $PROFILE.CurrentUserCurrentHost
+
+    # Reload your profile
+    . $PROFILE
+    ```
+  </Tab>
+  <Tab title="elvish">
+    ```bash
+    volta completions elvish --output ~/.config/elvish/lib/volta.elv
+
+    # Add to ~/.config/elvish/rc.elv
+    echo 'use volta' >> ~/.config/elvish/rc.elv
+    ```
+  </Tab>
+</Tabs>
+
+## Examples
+
+<CodeGroup>
+
+```bash Print completions to stdout
+volta completions bash
+```
+
+```bash Write to a file
+volta completions zsh --output ~/.zsh/completions/_volta
+```
+
+```bash Overwrite an existing file
+volta completions bash --output ~/.volta/completions/volta.bash --force
+```
+
+</CodeGroup>

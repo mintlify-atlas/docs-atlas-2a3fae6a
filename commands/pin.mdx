@@ -1,0 +1,90 @@
+---
+title: "volta pin"
+description: "Pin a tool version to your project's package.json so all team members use the same tools automatically."
+---
+
+## Synopsis
+
+```bash
+volta pin <tool[@version]>...
+```
+
+## Description
+
+`volta pin` writes a tool version into the `"volta"` key of the current project's `package.json`. Once committed, any developer with Volta installed automatically uses the pinned version when working inside that project directory — no manual `nvm use` or similar commands required.
+
+`volta pin` must be run from inside a directory that contains (or is a descendant of a directory that contains) a `package.json`.
+
+<Note>
+  `volta pin` changes your **project's** `package.json` — not your global defaults. To set a global default, use [`volta install`](/commands/install).
+</Note>
+
+## Arguments
+
+<ParamField path="tool[@version]" type="string" required>
+  The tool to pin, optionally followed by a version specifier after `@`. You can pass multiple tools in a single invocation.
+
+  Supported tools and version examples:
+  - `node@20` — latest Node 20.x release
+  - `node@20.11.0` — exact Node version
+  - `node@lts` — current LTS release
+  - `yarn@1` — latest Yarn 1.x
+  - `yarn@^1.14.0` — latest Yarn matching `^1.14.0`
+  - `npm@10` — npm 10.x
+  - `pnpm@8` — pnpm 8.x
+
+  Volta always resolves the specifier to an exact version before writing to `package.json`.
+</ParamField>
+
+## What gets written to package.json
+
+After running `volta pin node@20 yarn@1`, your `package.json` gains (or updates) a `"volta"` key:
+
+```json package.json
+{
+  "name": "my-project",
+  "volta": {
+    "node": "20.11.0",
+    "yarn": "1.22.22"
+  }
+}
+```
+
+The exact resolved version is written — not the range or tag you specified. This makes the pin deterministic across machines and over time.
+
+## Examples
+
+<CodeGroup>
+
+```bash Pin Node LTS
+volta pin node@lts
+```
+
+```bash Pin an exact Node version
+volta pin node@20.11.0
+```
+
+```bash Pin Node and Yarn together
+volta pin node@20 yarn@1
+```
+
+```bash Pin npm
+volta pin npm@10
+```
+
+```bash Pin pnpm
+volta pin pnpm@8
+```
+
+</CodeGroup>
+
+## See also
+
+<CardGroup cols={2}>
+  <Card title="Project pinning concepts" icon="thumbtack" href="/concepts/project-pinning">
+    How pins work and how they affect your team.
+  </Card>
+  <Card title="volta install" icon="download" href="/commands/install">
+    Install tools into your global default toolchain.
+  </Card>
+</CardGroup>

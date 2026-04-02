@@ -1,0 +1,75 @@
+---
+title: "volta setup"
+description: "Add Volta shims to your PATH by updating your shell profile files."
+---
+
+## Synopsis
+
+```bash
+volta setup
+```
+
+## Description
+
+`volta setup` configures your environment so Volta-managed tools are available in every terminal session. It does two things:
+
+1. **Regenerates shim binaries** in `~/.volta/bin/` (or the Windows equivalent)
+2. **Updates your shell profile** to export `VOLTA_HOME` and add `$VOLTA_HOME/bin` to `PATH`
+
+This command is normally run automatically by the install script (`curl https://get.volta.sh | bash`) or the Windows MSI installer. You may need to run it manually if:
+
+- You add a new shell after installing Volta
+- You reset or replace your dotfiles
+- You change `VOLTA_HOME` to a custom location
+- The installer could not detect your shell profile
+
+## Shell profile changes
+
+### Unix (macOS / Linux)
+
+`volta setup` appends the following to your shell profile files:
+
+```bash
+export VOLTA_HOME="$HOME/.volta"
+export PATH="$VOLTA_HOME/bin:$PATH"
+```
+
+For fish shell, the equivalent fish syntax is used:
+
+```fish
+set -gx VOLTA_HOME "$HOME/.volta"
+set -gx PATH "$VOLTA_HOME/bin" $PATH
+```
+
+Profile files modified (only those that already exist, except `~/.profile` which is always created):
+
+| Shell | Files |
+|-------|-------|
+| bash | `~/.profile`, `~/.bashrc`, `~/.bash_profile` |
+| zsh | `~/.profile`, `~/.zshenv` or `~/.zshrc` |
+| fish | `~/.profile`, `~/.config/fish/config.fish` |
+
+<Note>
+  If `VOLTA_HOME` is already set and Volta's `bin` directory is already in `PATH`, `volta setup` skips modifying your profile files — the environment is already correct.
+</Note>
+
+### Windows
+
+On Windows, `volta setup` uses `setx` to add Volta's shim directory to the user `Path` environment variable in `HKCU\Environment`. No shell profile files are modified.
+
+## After running setup
+
+Open a new terminal window so the updated `PATH` takes effect. Verify Volta is accessible:
+
+```bash
+volta --version
+```
+
+<CardGroup cols={2}>
+  <Card title="Installation guide" icon="download" href="/getting-started/installation">
+    Full installation instructions for all platforms.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/config/troubleshooting">
+    Fix common PATH and shell configuration issues.
+  </Card>
+</CardGroup>

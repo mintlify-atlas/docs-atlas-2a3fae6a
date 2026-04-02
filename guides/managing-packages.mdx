@@ -1,0 +1,113 @@
+---
+title: "Managing packages and package managers"
+description: "Install and manage npm, Yarn, pnpm, and global CLI tools like TypeScript and Prettier with Volta."
+---
+
+Volta manages two distinct categories of tools: **package managers** (npm, Yarn, pnpm) that run inside your projects, and **global package binaries** (TypeScript, Prettier, and similar CLI tools) that you use across projects.
+
+## Installing package managers
+
+Install a package manager the same way you install Node — with `volta install`:
+
+<CodeGroup>
+  ```bash npm
+  volta install npm
+  volta install npm@10
+  ```
+
+  ```bash Yarn
+  volta install yarn
+  volta install yarn@1
+  ```
+
+  ```bash pnpm
+  volta install pnpm
+  volta install pnpm@8
+  ```
+</CodeGroup>
+
+The installed version becomes your global default. Inside a project that has a pinned package manager in its `package.json`, Volta automatically uses that pinned version instead.
+
+<Note>
+  pnpm is supported as a first-class package manager alongside npm and Yarn. Install and pin it the same way as any other package manager.
+</Note>
+
+## Installing global package binaries
+
+Global tools are CLI packages you want available anywhere on your machine — not tied to a specific project:
+
+```bash
+volta install typescript
+volta install prettier
+volta install eslint
+```
+
+You can pin a specific version using the same `@version` syntax:
+
+```bash
+volta install typescript@5
+volta install prettier@3.2
+```
+
+### How Volta pins packages to Node at install time
+
+When Volta installs a global package binary, it records the active Node version alongside the package. This means `tsc`, `prettier`, and other binaries always run on the same Node version they were installed against, regardless of what Node version is active in your shell.
+
+This binding is intentional: it prevents subtle breakage when you upgrade Node for a project but your global tools were built against an older runtime.
+
+<Tip>
+  If you want a global tool to use a newer Node version, reinstall it after upgrading Node: `volta install typescript`. Volta will rebind it to the new default.
+</Tip>
+
+## Project dependencies vs. global tools
+
+Understanding what Volta manages — and what it does not — avoids confusion:
+
+| | Managed by | Stored in |
+|---|---|---|
+| Project dependencies (`react`, `express`, …) | npm / Yarn / pnpm | `node_modules/` |
+| Global CLI tools (`tsc`, `prettier`, …) | Volta | `~/.volta/` |
+| Package managers themselves (`npm`, `yarn`, `pnpm`) | Volta | `~/.volta/` |
+
+Volta does **not** replace your package manager. When you run `npm install` inside a project, Volta ensures the correct npm version is active, but the package resolution and `node_modules` layout are still handled by npm. Volta's job is to transparently shim the right binary version.
+
+## Uninstalling global tools
+
+Remove a globally installed package binary with `volta uninstall`:
+
+```bash
+volta uninstall typescript
+volta uninstall prettier
+```
+
+<Warning>
+  Volta does not support uninstalling specific versions of a tool. `volta uninstall typescript` removes the tool entirely. Uninstalling Node, npm, or Yarn directly is not supported — manage those by installing the version you want.
+</Warning>
+
+## Finding which binary will be used
+
+`volta which` resolves the path to the binary Volta would invoke, given your current directory and active toolchain:
+
+```bash
+volta which tsc
+volta which node
+volta which npm
+```
+
+This is useful when debugging PATH issues or verifying that a freshly installed tool is reachable:
+
+```bash
+$ volta which prettier
+/Users/alice/.volta/bin/prettier
+```
+
+If Volta prints a path that points somewhere other than `~/.volta/bin`, another binary with the same name earlier on your `PATH` may be shadowing it. Volta will warn you about this automatically when you install a tool.
+
+<CardGroup cols={2}>
+  <Card title="Managing Node versions" icon="node-js" href="/guides/managing-node">
+    Install, switch, and run multiple Node versions.
+  </Card>
+  <Card title="Monorepo and workspace support" icon="folder-tree" href="/guides/workspaces">
+    How Volta resolves versions in monorepos.
+  </Card>
+</CardGroup>

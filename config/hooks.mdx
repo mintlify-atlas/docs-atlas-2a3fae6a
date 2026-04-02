@@ -1,0 +1,192 @@
+---
+title: "Hooks"
+description: "Customize how Volta resolves tool download URLs using hooks.json — useful for private mirrors, corporate proxies, and air-gapped environments."
+---
+
+Hooks let you override the URLs Volta uses when downloading Node, npm, Yarn, pnpm, and package metadata. This is useful for:
+
+- **Private mirrors** — redirect downloads to an internal server
+- **Corporate proxies** — route through a proxy that requires a specific URL format
+- **Air-gapped environments** — point to a local cache or artifact repository
+
+## Hook file locations
+
+Volta loads hooks from two locations, merging them with project hooks taking precedence:
+
+| Location | Scope | Precedence |
+|----------|-------|------------|
+| `.volta/hooks.json` (in project root or any workspace root) | Project-level | Higher |
+| `~/.volta/hooks.json` | User-level | Lower |
+
+Fields specified in the project hooks override the same fields in the user hooks. Fields not present in the project hooks fall through to the user hooks.
+
+## hooks.json schema
+
+```json hooks.json
+{
+  "node": {
+    "distro": { ... },
+    "latest": { ... },
+    "index":  { ... }
+  },
+  "npm": {
+    "distro": { ... },
+    "latest": { ... },
+    "index":  { ... }
+  },
+  "pnpm": {
+    "distro": { ... },
+    "latest": { ... },
+    "index":  { ... }
+  },
+  "yarn": {
+    "distro": { ... },
+    "latest": { ... },
+    "index":  { ... }
+  },
+  "events": {
+    "publish": { ... }
+  }
+}
+```
+
+### Tool hook fields
+
+Each tool section (`node`, `npm`, `pnpm`, `yarn`) supports three hook fields:
+
+<ParamField path="distro" type="hook object">
+  The URL used to download a specific tool version (the distribution archive). Volta substitutes the resolved version into this URL.
+</ParamField>
+
+<ParamField path="latest" type="hook object">
+  The URL used to fetch metadata about the latest available version of the tool.
+</ParamField>
+
+<ParamField path="index" type="hook object">
+  The URL used to fetch the full release index (list of all available versions).
+</ParamField>
+
+## Hook types
+
+Each hook field accepts exactly one of the following keys:
+
+### `prefix`
+
+Prepend a URL prefix. Volta appends the tool's default relative path to this prefix:
+
+```json
+{
+  "node": {
+    "distro": { "prefix": "https://my-mirror.example.com/node/" }
+  }
+}
+```
+
+### `template`
+
+Use a URL template with `{{version}}` as a placeholder for the resolved version:
+
+```json
+{
+  "node": {
+    "distro": { "template": "https://my-mirror.example.com/node/v{{version}}/node-v{{version}}-linux-x64.tar.gz" }
+  }
+}
+```
+
+### `bin`
+
+Execute a custom binary that prints the URL to stdout. The binary receives the version as input via environment variable or argument (depending on the hook type):
+
+```json
+{
+  "node": {
+    "distro": { "bin": "/usr/local/bin/resolve-node-url" }
+  }
+}
+```
+
+<Note>
+  `bin` paths in project-level hooks (`.volta/hooks.json`) are resolved relative to the directory containing the hooks file. User-level hook paths are absolute.
+</Note>
+
+## Events hook
+
+The `events.publish` hook lets Volta report lifecycle events (install, run, etc.) to an external system:
+
+```json
+{
+  "events": {
+    "publish": { "url": "https://telemetry.example.com/volta/events" }
+  }
+}
+```
+
+Or using a binary:
+
+```json
+{
+  "events": {
+    "publish": { "bin": "/usr/local/bin/volta-event-reporter" }
+  }
+}
+```
+
+<ParamField path="events.publish.url" type="string">
+  Volta sends a POST request containing the event payload to this URL.
+</ParamField>
+
+<ParamField path="events.publish.bin" type="string">
+  Volta forks this binary and sends the event payload over IPC.
+</ParamField>
+
+## Yarn-specific: `index.format`
+
+Yarn's release index can be served in two formats. You can specify which format your mirror uses:
+
+```json
+{
+  "yarn": {
+    "index": {
+      "prefix": "https://my-mirror.example.com/yarn/",
+      "format": "npm"
+    }
+  }
+}
+```
+
+<ParamField path="yarn.index.format" type="string">
+  Either `"npm"` (for npm registry format) or `"github"` (for GitHub releases format, which is the default).
+</ParamField>
+
+## Complete example
+
+```json ~/.volta/hooks.json
+{
+  "node": {
+    "distro": {
+      "template": "https://mirror.example.com/nodejs/v{{version}}/node-v{{version}}-linux-x64.tar.gz"
+    },
+    "index": {
+      "prefix": "https://mirror.example.com/nodejs/"
+    },
+    "latest": {
+      "prefix": "https://mirror.example.com/nodejs/"
+    }
+  },
+  "yarn": {
+    "distro": {
+      "prefix": "https://mirror.example.com/yarn/"
+    },
+    "index": {
+      "prefix": "https://mirror.example.com/yarn/",
+      "format": "npm"
+    }
+  },
+  "events": {
+    "publish": {
+      "url": "https://telemetry.example.com/volta"
+    }
+  }
+}
+```

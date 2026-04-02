@@ -1,0 +1,121 @@
+---
+title: "Installation"
+description: "Install Volta on macOS, Linux, or Windows. Volta is a fast, cross-platform JavaScript tool manager built as a single static binary."
+---
+
+Volta runs on macOS, Linux, and Windows. Choose your platform below.
+
+## System requirements
+
+| Platform       | Minimum version          | Architectures       |
+| -------------- | ------------------------ | ------------------- |
+| macOS          | macOS 11 (Big Sur)       | x86-64, Apple Silicon |
+| Linux          | RHEL / CentOS 7 or later | x86-64              |
+| Windows        | Windows 10               | x86-64              |
+
+<Tabs>
+  <Tab title="macOS / Linux">
+    <Steps>
+      <Step title="Run the install script">
+        Paste the following command into your terminal. The script downloads Volta and runs `volta setup` automatically.
+
+        ```bash
+        curl https://get.volta.sh | bash
+        ```
+
+        The script:
+        - Downloads the Volta binary to `~/.volta/bin/`
+        - Sets `VOLTA_HOME` in your shell profile (`~/.profile`, `~/.bashrc`, `~/.zshenv`, or `~/.config/fish/config.fish`)
+        - Adds `$VOLTA_HOME/bin` to your `PATH`
+
+        <Note>
+          If your shell profile already exports `VOLTA_HOME` and includes it in `PATH`, the script skips modifying your profile and prints a message to that effect.
+        </Note>
+      </Step>
+      <Step title="Open a new terminal">
+        The updated `PATH` only takes effect in new shell sessions. Close your current terminal and open a fresh one, or source your profile manually:
+
+        <Tabs>
+          <Tab title="bash">
+            ```bash
+            source ~/.bashrc
+            ```
+          </Tab>
+          <Tab title="zsh">
+            ```bash
+            source ~/.zshenv
+            ```
+          </Tab>
+          <Tab title="fish">
+            ```bash
+            source ~/.config/fish/config.fish
+            ```
+          </Tab>
+        </Tabs>
+      </Step>
+      <Step title="Verify the installation">
+        Confirm Volta is on your `PATH` by checking its version:
+
+        ```bash
+        volta --version
+        ```
+
+        You should see output like:
+
+        ```
+        2.0.2
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Windows">
+    <Steps>
+      <Step title="Download the installer">
+        Go to [volta.sh](https://volta.sh) and download the Windows MSI installer.
+      </Step>
+      <Step title="Run the installer">
+        Double-click the downloaded `.msi` file and follow the setup wizard. The installer:
+        - Installs the Volta binaries
+        - Runs `volta setup`, which adds Volta's shim directory to your user `Path` environment variable via the Windows registry (`HKCU\Environment`)
+
+        <Note>
+          The installer modifies your user `Path` — it does not require administrator privileges and does not affect the system-wide `Path`.
+        </Note>
+      </Step>
+      <Step title="Open a new terminal">
+        Open a new Command Prompt or PowerShell window so the updated `Path` takes effect.
+      </Step>
+      <Step title="Verify the installation">
+        ```powershell
+        volta --version
+        ```
+
+        You should see output like:
+
+        ```
+        2.0.2
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## What `volta setup` does
+
+Whether invoked by the install script or the MSI installer, `volta setup` configures your environment so every terminal session has access to Volta-managed tools:
+
+- **Unix:** Writes `VOLTA_HOME` and updates `PATH` in your shell profile files. Supports bash, zsh, and fish. Also regenerates the shim executables in `~/.volta/bin/`.
+- **Windows:** Adds Volta's shim directory to the user `Path` in the Windows registry using `setx`. Opens a new terminal to pick up the change.
+
+You can re-run `volta setup` at any time — for example, after adding a new shell or resetting your dotfiles.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
+    Install Node, pin your project, and start working in minutes.
+  </Card>
+  <Card title="How Volta works" icon="gears" href="/concepts/how-volta-works">
+    Understand shims, toolchains, and automatic version switching.
+  </Card>
+</CardGroup>

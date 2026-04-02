@@ -1,0 +1,113 @@
+---
+title: "Toolchains"
+description: "Understand the Volta toolchain: your set of installed tools and how they relate to project pins and global defaults."
+---
+
+A **toolchain** in Volta is the collection of tools installed on your machine — Node versions, package managers, and global package binaries — along with the metadata about which version is your default for each one.
+
+## User toolchain vs. project pins
+
+Volta distinguishes between two layers:
+
+| Layer | Set by | Applies when |
+|-------|--------|--------------|
+| **User toolchain** | `volta install` | No project pin is active |
+| **Project pin** | `volta pin` | Inside a project directory with a `"volta"` key in `package.json` |
+
+When you run `node` inside a project with a pin, the project layer takes precedence. Outside of any pinned project, your user toolchain defaults apply.
+
+## What goes in a toolchain
+
+Your toolchain can contain:
+
+- **Node** — one active default version; multiple versions can be fetched/cached
+- **npm** — ships bundled with Node; can also be installed independently to override the bundled version
+- **Yarn** — installed separately with `volta install yarn`
+- **pnpm** — installed separately with `volta install pnpm`
+- **Global package binaries** — CLI tools like `typescript`, `prettier`, `create-react-app`
+
+Each global package binary is pinned to a specific Node version at the time it is installed, ensuring the binary always runs on a stable, known runtime.
+
+## Viewing your toolchain
+
+`volta list` shows the current state of your toolchain:
+
+```bash
+# Show what is active right now (project or default)
+volta list
+
+# Show all installed versions of Node
+volta list node
+
+# Show all installed tools
+volta list all
+
+# Show only your defaults
+volta list --default
+```
+
+Example output:
+
+```
+⚡️ User toolchain:
+
+    Node: v20.11.0 (default)
+    npm: v10.2.4 (default)
+    Yarn: v1.22.22 (default)
+
+    Tool binaries available:
+        typescript@5.3.3 (default, node@20.11.0)
+        prettier@3.2.4 (default, node@20.11.0)
+```
+
+## Installing tools
+
+`volta install` adds a tool to your user toolchain and sets it as your global default:
+
+```bash
+volta install node@20       # sets Node 20 as default
+volta install yarn@1        # sets Yarn 1.x as default
+volta install typescript    # installs tsc globally
+```
+
+Every subsequent invocation of that tool from any directory — unless a project pin overrides it — uses this default.
+
+## How npm relates to Node
+
+npm ships bundled inside every Node release. When you install Node with Volta, the bundled npm version is available automatically. You can override it with an independently installed npm version:
+
+```bash
+volta install npm@10
+```
+
+This makes npm 10 your global default regardless of which Node version the bundle includes. To revert to the bundled npm, pin the project with just `node`:
+
+```bash
+volta pin node@20   # uses the npm bundled with Node 20
+```
+
+## Global package binaries and Node binding
+
+When you install a global CLI tool:
+
+```bash
+volta install typescript@5
+```
+
+Volta records the currently active Node version alongside the package. If your default Node is 20.11.0 at install time, `tsc` always runs on Node 20.11.0, even if you later change your default Node to 18.
+
+To rebind a tool to a newer Node version, reinstall it:
+
+```bash
+volta install node@22
+volta install typescript   # now bound to Node 22
+```
+
+<CardGroup cols={2}>
+  <Card title="How Volta works" icon="gears" href="/concepts/how-volta-works">
+    The shim architecture and version selection logic.
+  </Card>
+  <Card title="Project pinning" icon="thumbtack" href="/concepts/project-pinning">
+    Pin specific versions for your project team.
+  </Card>
+</CardGroup>
